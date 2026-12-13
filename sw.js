@@ -1,5 +1,5 @@
 // Cache the app shell so it opens offline. GitHub API calls are never cached.
-const CACHE = "allspeak-v1";
+const CACHE = "allspeak-v2";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./cards.js", "./loki.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
