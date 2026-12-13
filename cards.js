@@ -535,5 +535,84 @@ W(2) = [[2, 1],
 { id:"eth-harms", topic:"ethics", type:"Flash", pri:3, mins:1, kind:"reveal",
   q:`<p>Allocational vs representational harm?</p>`,
   a:`<p>Allocational: a resource or opportunity is withheld (a résumé filter). Representational: stereotyping or erasure (MT defaulting to "he" for doctor).</p>`,
-  why:`` }
+  why:`` },
+// ---------------- BATCH 2 (priority 2) ----------------
+{ id:"b2-attn-ctx", topic:"attn", type:"Practice", pri:2, mins:4, kind:"mcq",
+  q:`<p>Query q = [1, 0]. Keys k1 = [2, 0], k2 = [0, 3], k3 = [1, 1]. Values v1 = [1, 0], v2 = [0, 1], v3 = [1, 1]. Unscaled dot-product attention + softmax. Context vector?</p>`,
+  choices:["[e² / (e² + e + 1), 1 / (e² + e + 1)]","[(2 + 1)/(2 + 0 + 1), (0 + 1)/(2 + 0 + 1)]","[(e² + e) / (e² + e + 1), (e + 1) / (e² + e + 1)]","[(e² + e) / (e² + e + 1), e / (e² + e + 1)]"],
+  correct:[2],
+  why:`<p>Scores q·k = [2, 0, 1] → α = [e², 1, e]/(e² + e + 1). Context = α1[1,0] + α2[0,1] + α3[1,1]. Weights multiply the <b>values</b>, not the keys.</p>` },
+
+{ id:"b2-pp-unk", topic:"ngram", type:"Practice", pri:2, mins:2, kind:"mcq",
+  q:`<p>Model A: trigram, 50,000-word vocabulary. Model B: same data, keeps 5,000 words, the rest → &lt;UNK&gt;. B has lower test perplexity. Best conclusion?</p>`,
+  choices:["B is better: lower perplexity always means better","A is better: higher perplexity means more confident","Unfair comparison: collapsing rare words into <UNK> can lower perplexity by itself","Neither is meaningful: perplexity can't be computed for trigrams"],
+  correct:[2],
+  why:`<p>&lt;UNK&gt; becomes a frequent, easy token. Perplexities are only comparable with the same vocabulary.</p>` },
+
+{ id:"b2-bow-lr", topic:"lr", type:"Practice", pri:2, mins:3, kind:"mcq", multi:true,
+  q:`<p>A logistic regression sentiment classifier with bag-of-words features. Which are true? (select all)</p>`,
+  choices:["Its sigmoid output can be read as P(document is positive)","If the weight for “great” is positive, another “great” can never lower P(positive)","It can tell “not good, but great” apart from “not great, but good”","It can only be used for two classes"],
+  correct:[0,1],
+  why:`<p>B: z goes up and σ is increasing. C: both reviews have the same bag of words. D: multinomial LR handles 3+ classes.</p>` },
+
+{ id:"b2-lstm", topic:"rnn", type:"Practice", pri:2, mins:1, kind:"mcq",
+  q:`<p>The main reason an LSTM handles long-distance dependencies better than a simple RNN:</p>`,
+  choices:["Many more hidden units per layer","Gated, mostly additive cell-state updates let information and gradients flow across many steps","It always reads in both directions","It removes all non-linear functions"],
+  correct:[1], why:`` },
+
+{ id:"b2-pos", topic:"seq", type:"Practice", pri:2, mins:2, kind:"mcq", multi:true,
+  q:`<p>Which are true about POS tagging? (select all)</p>`,
+  choices:["Most-frequent-tag is a surprisingly strong baseline","A word type always gets one tag (“book” is tagged alike in “book a flight” and “read a book”)","The output is one label per token, unlike document classification","A left-to-right RNN tagger can use the word after “can” to decide modal vs noun"],
+  correct:[0,2],
+  why:`<p>Taggers resolve ambiguity in context. A left-to-right RNN hasn't seen the next word yet; a bidirectional one has.</p>` },
+
+{ id:"b2-spam", topic:"eval", type:"Practice", pri:2, mins:4, kind:"reveal",
+  q:`<p>A spam filter has 97% accuracy on a test set where 5% of emails are spam. Why might that mislead? What would you report, and which error do users care about more?</p>`,
+  a:`<p>Always saying "not spam" already scores 95%. In 1,000 emails (50 spam), 30 errors could all be missed spam → recall 20/50 = 0.4. Report precision, recall and F1 for the spam class. Users usually care more about false positives (real email lost to spam), so precision matters most.</p>`,
+  why:`` },
+
+{ id:"b2-gpt-bert", topic:"tfm", type:"Practice", pri:2, mins:1, kind:"reveal",
+  q:`<p>In "the cat sat down", which tokens can "sat" attend to in GPT? In BERT?</p>`,
+  a:`<p>GPT: the, cat, sat. BERT: the, cat, sat, down.</p>`,
+  why:`<p>The causal mask hides future tokens; a token can always attend to itself.</p>` },
+
+{ id:"b2-encdec", topic:"attn", type:"Practice", pri:2, mins:3, kind:"reveal",
+  q:`<p>Encoder-decoder RNN without attention: what does the decoder get about the source at each step? Why is that a problem for long sentences? What does it get once attention is added?</p>`,
+  a:`<p>One fixed context vector (the encoder's final state), the same at every step. Long sentences must squeeze into it, so early words get lost (the bottleneck). With attention: a new context vector each step, a softmax-weighted sum of <b>all</b> encoder states.</p>`,
+  why:`` },
+
+{ id:"b2-tea", topic:"ngram", type:"Practice", pri:1, mins:6, kind:"reveal",
+  q:`<p>Corpus: &lt;s&gt; I like green tea &lt;/s&gt; | &lt;s&gt; I like tea &lt;/s&gt; | &lt;s&gt; you like green apples &lt;/s&gt;</p><p>Unsmoothed bigram: P(&lt;s&gt; you like tea &lt;/s&gt;)? P(&lt;s&gt; I like apples &lt;/s&gt;)? Why is the second a problem, and one fix?</p>`,
+  a:`<p>(1/3)(1/1)(1/3)(2/2) = <b>1/9</b>. Second: (2/3)(1)(<b>0/3</b>)(1) = <b>0</b>.</p>`,
+  why:`<p>"like apples" never occurs, so a reasonable sentence gets probability 0 (infinite perplexity). Fix: Laplace/add-k smoothing, or backoff/interpolation with P(apples). Denominators: C(&lt;s&gt;) = 3, C(like) = 3, C(tea) = 2.</p>` },
+
+{ id:"b2-court", topic:"vec", type:"Practice", pri:2, mins:3, kind:"reveal",
+  q:`<p>One advantage of sparse vectors and one of dense embeddings? "court" appears near both tennis and lawyer: what happens to a static embedding, and how do contextual embeddings differ?</p>`,
+  a:`<p>Sparse: interpretable, no training, strong for classification/search. Dense: captures similarity between words that never share contexts, generalizes. Static: one vector blending both senses. Contextual (BERT): a different vector for each occurrence, based on context.</p>`,
+  why:`` },
+
+{ id:"b2-shuffle", topic:"tfm", type:"Practice", pri:2, mins:3, kind:"reveal",
+  q:`<p>If you shuffled the input words, would each word's self-attention output change? Why does a transformer need word-order information when an RNN doesn't? Give two sentences it couldn't tell apart.</p>`,
+  a:`<p>No: without position info each word's output is the same, just reordered (the weighted sum ignores order). An RNN reads in sequence, so order shapes its states. Transformers add positional embeddings. Without them: "Loki tricked Thor" vs "Thor tricked Loki".</p>`,
+  why:`` },
+
+{ id:"b2-turkish", topic:"mt", type:"Practice", pri:2, mins:4, kind:"reveal",
+  q:`<p>Turkish "o" = he or she. "O bir doktor. O bir hemşire." → "He is a doctor. She is a nurse." Where does this come from? One way to measure it, one way to reduce it.</p>`,
+  a:`<p>Source: training data where doctor co-occurs with "he", nurse with "she"; English forces a pronoun, so the model picks the likelier one. Measure: translate gender-neutral sentences across many occupations and count stereotype-matching pronouns per occupation. Reduce: gender-swapped training data, or output both options / "they" when the source is ambiguous.</p>`,
+  why:`` },
+
+{ id:"b2-stem", topic:"text", type:"Practice", pri:2, mins:1, kind:"reveal",
+  q:`<p>Stemming vs lemmatization, with a word where they differ.</p>`,
+  a:`<p>Stemming chops suffixes by rule (may give non-words); lemmatization maps to the dictionary form using morphology and POS. "studies" → stem "studi", lemma "study".</p>`,
+  why:`` },
+
+{ id:"b2-author", topic:"lr", type:"Practice", pri:2, mins:3, kind:"reveal",
+  q:`<p>Authorship attribution among four coworkers on the same team: five features? Why are topic words less useful here?</p>`,
+  a:`<p>Function-word frequencies; punctuation habits ("!", "...", dashes); average sentence length; greetings and sign-offs; character n-grams / typos / capitalization. All four write about the same projects, so topic words reflect content, not author; style carries the signal.</p>`,
+  why:`` },
+
+{ id:"b2-rnn-design", topic:"rnn", type:"Practice", pri:2, mins:6, kind:"reveal",
+  q:`<p>Define a single-hidden-layer RNN for the four-author task with 3-dim embeddings and 2 hidden units: shapes of W, U, V; nonlinearity; which hidden state predicts; output function.</p>`,
+  a:`<p>W: 2×3. U: 2×2. V: 4×2. tanh hidden layer. Predict from the final hidden state h_T (or the mean of all states). Softmax over 4 classes.</p>`,
+  why:`<p>On the exam, also write example matrices with those shapes, and say the same W, U, V are used at every word.</p>` }
 ];
